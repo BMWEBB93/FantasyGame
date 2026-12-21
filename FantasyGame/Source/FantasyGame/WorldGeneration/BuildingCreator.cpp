@@ -132,12 +132,31 @@ void ABuildingCreator::CreateFloor(UHierarchicalInstancedStaticMeshComponent** W
 	UHierarchicalInstancedStaticMeshComponent** WallCornerHISM,
 	UHierarchicalInstancedStaticMeshComponent** FloorHISM,
 	UHierarchicalInstancedStaticMeshComponent** WallDoorHISM,
+	UHierarchicalInstancedStaticMeshComponent** WallWindowHISM,
+	UHierarchicalInstancedStaticMeshComponent** WindowHISM,
+	UHierarchicalInstancedStaticMeshComponent** DoorFrameHISM,
 	UHierarchicalInstancedStaticMeshComponent** IntDoorHISM,
 	int FloorNumber,
 	FVector StartLocation)
 {
 	int MaxX = BuildingDimensions.X - 1;
 	int MaxY = BuildingDimensions.Y - 1;
+	
+	
+	bool bHasXWindows = WindowsPerSide.X > 0;
+	bool bHasYWindows = WindowsPerSide.Y > 0;
+	
+	int XWindowInterval = 10;
+	int YWindowInterval = 10;
+	if (bHasXWindows)
+	{
+		XWindowInterval = BuildingDimensions.X / (WindowsPerSide.X); 
+	}
+	if (bHasYWindows)
+	{
+		YWindowInterval = BuildingDimensions.Y / (WindowsPerSide.Y);
+	}
+	 
 	
 	for (int x = 0; x < BuildingDimensions.X; x++)
 	{
@@ -151,113 +170,118 @@ void ABuildingCreator::CreateFloor(UHierarchicalInstancedStaticMeshComponent** W
 			(*FloorHISM)->AddInstance(Transform);	
 
 			
-			// bottom left corner
+			// add corner piece to bottom left corner
 			if (x == 0 && y == 0)
 			{	
-				Transform.SetRotation(FRotator(0, 90, 0).Quaternion());
-				Transform.SetLocation(Transform.GetLocation() - FVector(PieceSize/2 , 0, 0));
-				(*WallHISM)->AddInstance(Transform);		
+				FTransform CornerTransform;	
 				
-				Transform.SetRotation(FRotator(0, 180, 0).Quaternion());
-				Transform.SetLocation(Transform.GetLocation() + FVector(PieceSize/2 , -PieceSize/2, 0));
-				(*WallHISM)->AddInstance(Transform);	
-				
-				Transform.SetRotation(FRotator(0, 270, 0).Quaternion());
-				Transform.SetLocation(Transform.GetLocation() + FVector(-PieceSize/2 , 0, 0));
-				(*WallCornerHISM)->AddInstance(Transform);		
-
+				CornerTransform.SetRotation(FRotator(0, 270, 0).Quaternion());
+				CornerTransform.SetLocation(Transform.GetLocation() + FVector(-PieceSize/2 , -PieceSize/2, 0));
+				(*WallCornerHISM)->AddInstance(CornerTransform);					
 			}
-			// top left corner
+			// add corner piece to top left corner
+			
+			
 			else if (x == MaxX && y == 0)
 			{	
-				Transform.SetRotation(FRotator(0, 180, 0).Quaternion());
-				Transform.SetLocation(Transform.GetLocation() + FVector(0 , -PieceSize/2, 0));
-				if (FloorNumber == 1 && x == BuildingDimensions.X /2)
-				{
-					(*WallDoorHISM)->AddInstance(Transform);
-				}
-				else
-				{
-					(*WallHISM)->AddInstance(Transform);	
-				}
+				FTransform CornerTransform;	
 				
-				Transform.SetRotation(FRotator(0, 270, 0).Quaternion());
-				Transform.SetLocation(Transform.GetLocation() + FVector(PieceSize/2 , PieceSize/2, 0));
-				(*WallHISM)->AddInstance(Transform);	
-				
-				Transform.SetRotation(FRotator(0, 0, 0).Quaternion());
-				Transform.SetLocation(Transform.GetLocation() + FVector(0 , -PieceSize/2, 0));
-				(*WallCornerHISM)->AddInstance(Transform);		
+				CornerTransform.SetRotation(FRotator(0, 0, 0).Quaternion());
+				CornerTransform.SetLocation(Transform.GetLocation() + FVector(PieceSize /2 , -PieceSize/2, 0));
+				(*WallCornerHISM)->AddInstance(CornerTransform);		
 			}	
-			// bottom right corner
+			// add corner piece to bottom right corner
 			else if (x == 0 && y == MaxY)
-			{
-				Transform.SetRotation(FRotator(0, 90, 0).Quaternion());
-				Transform.SetLocation(Transform.GetLocation() + FVector(-PieceSize/2 , 0, 0));
-				(*WallHISM)->AddInstance(Transform);				
+			{		
+				FTransform CornerTransform;	
 				
-				Transform.SetRotation(FRotator(0, 0, 0).Quaternion());
-				Transform.SetLocation(Transform.GetLocation() + FVector(PieceSize/2 , PieceSize/2, 0));
-				(*WallHISM)->AddInstance(Transform);	
-								
-				Transform.SetRotation(FRotator(0, 180, 0).Quaternion());
-				Transform.SetLocation(Transform.GetLocation() + FVector(-PieceSize/2 , 0, 0));
-				(*WallCornerHISM)->AddInstance(Transform);
+				CornerTransform.SetRotation(FRotator(0, 180, 0).Quaternion());
+				CornerTransform.SetLocation(Transform.GetLocation() + FVector(-PieceSize/2 , PieceSize/2, 0));
+				(*WallCornerHISM)->AddInstance(CornerTransform);
 			}
-			// top right corner
+			// add corner piece to top right corner
 			else if (x == MaxX && y == MaxY)
 			{
-				Transform.SetRotation(FRotator(0, 270, 0).Quaternion());
-				Transform.SetLocation(Transform.GetLocation() + FVector(PieceSize/2 , 0, 0));
-				(*WallHISM)->AddInstance(Transform);
+				FTransform CornerTransform;	
 				
-				Transform.SetRotation(FRotator(0, 0, 0).Quaternion());
-				Transform.SetLocation(Transform.GetLocation() + FVector(-PieceSize/2 , PieceSize/2, 0));
-				(*WallHISM)->AddInstance(Transform);
-				
-				Transform.SetRotation(FRotator(0, 90, 0).Quaternion());
-				Transform.SetLocation(Transform.GetLocation() + FVector(PieceSize/2 , 0, 0));
-				(*WallCornerHISM)->AddInstance(Transform);		
+				CornerTransform.SetRotation(FRotator(0, 90, 0).Quaternion());
+				CornerTransform.SetLocation(Transform.GetLocation() + FVector(PieceSize/2 , PieceSize/2, 0));
+				(*WallCornerHISM)->AddInstance(CornerTransform);		
 			}
 			
 			// bottom wall
-			else if (x == 0)
+			if (x == 0)
 			{
-				Transform.SetRotation(FRotator(0, 90, 0).Quaternion());
-				Transform.SetLocation(Transform.GetLocation() + FVector(-PieceSize/2 , 0, 0));
+				FTransform WallTransform;
+				WallTransform.SetRotation(FRotator(0, 90, 0).Quaternion());
+				WallTransform.SetLocation(Transform.GetLocation() + FVector(-PieceSize/2 , 0, 0));
 
-				(*WallHISM)->AddInstance(Transform);
-			}
-			// left wall
-			else if (y == 0) 
-			{
-				Transform.SetRotation(FRotator(0, 180, 0).Quaternion());
-				Transform.SetLocation(Transform.GetLocation() + FVector(0, -PieceSize/2 , 0));
-
-				if (FloorNumber == 1 && x == BuildingDimensions.X /2)
+				if (bHasYWindows && y % YWindowInterval == 0)
 				{
-					(*WallDoorHISM)->AddInstance(Transform);
+					(*WallWindowHISM)->AddInstance(WallTransform);
+					(*WindowHISM)->AddInstance(WallTransform);
+
 				}
 				else
 				{
-					(*WallHISM)->AddInstance(Transform);	
+					(*WallHISM)->AddInstance(WallTransform);
+				}
+			}
+			// left wall
+			if (y == 0) 
+			{
+				FTransform WallTransform;
+				WallTransform.SetRotation(FRotator(0, 180, 0).Quaternion());
+				WallTransform.SetLocation(Transform.GetLocation() + FVector(0, -PieceSize/2 , 0));
+
+				if (FloorNumber == 1 && x == BuildingDimensions.X /2) // front door
+				{
+					(*WallDoorHISM)->AddInstance(WallTransform);
+					(*DoorFrameHISM)->AddInstance(WallTransform);
+				}
+				else if (bHasXWindows && x % XWindowInterval == 0)
+				{
+					(*WallWindowHISM)->AddInstance(WallTransform);
+					(*WindowHISM)->AddInstance(WallTransform);
+				}
+				else // normal wall
+				{
+					(*WallHISM)->AddInstance(WallTransform);	
 				}
 			}
 			// top wall
-			else if (x == MaxX)
+			if (x == MaxX)
 			{
-				Transform.SetRotation(FRotator(0, 270, 0).Quaternion());
-				Transform.SetLocation(Transform.GetLocation() + FVector(PieceSize/2 , 0, 0));
+				FTransform WallTransform;				
+				WallTransform.SetRotation(FRotator(0, 270, 0).Quaternion());
+				WallTransform.SetLocation(Transform.GetLocation() + FVector(PieceSize/2 , 0, 0));
 
-				(*WallHISM)->AddInstance(Transform);
+				if (bHasYWindows && y % YWindowInterval == 0)
+				{
+					(*WallWindowHISM)->AddInstance(WallTransform);
+					(*WindowHISM)->AddInstance(WallTransform);
+				}
+				else
+				{
+					(*WallHISM)->AddInstance(WallTransform);
+				}
 			}
 			// right wall
-			else if (y == MaxY)
+			if (y == MaxY)
 			{
-				Transform.SetRotation(FRotator(0, 0, 0).Quaternion());
-				Transform.SetLocation(Transform.GetLocation() + FVector(0, PieceSize/2 , 0));
+				FTransform WallTransform;
+				WallTransform.SetRotation(FRotator(0, 0, 0).Quaternion());
+				WallTransform.SetLocation(Transform.GetLocation() + FVector(0, PieceSize/2 , 0));
 
-				(*WallHISM)->AddInstance(Transform);
+				if (bHasXWindows && x % XWindowInterval == 0)
+				{
+					(*WallWindowHISM)->AddInstance(WallTransform);
+					(*WindowHISM)->AddInstance(WallTransform);
+				}
+				else
+				{
+					(*WallHISM)->AddInstance(WallTransform);
+				}
 			}
 		}
 	}
@@ -408,9 +432,13 @@ void ABuildingCreator::CreateBuilding()
 	UHierarchicalInstancedStaticMeshComponent** GroundWallHISM = HISMs.Find(EPieceType::GroundWall);
 	UHierarchicalInstancedStaticMeshComponent** WallHISM = HISMs.Find(EPieceType::Wall);
 	UHierarchicalInstancedStaticMeshComponent** GroundWallDoorHISM = HISMs.Find(EPieceType::GroundWallDoor);
+	UHierarchicalInstancedStaticMeshComponent** GroundWallWindowHISM = HISMs.Find(EPieceType::GroundWallWindow);
+	UHierarchicalInstancedStaticMeshComponent** WallWindowHISM = HISMs.Find(EPieceType::WallWindow);
+	UHierarchicalInstancedStaticMeshComponent** DoorFrameHISM = HISMs.Find(EPieceType::GroundDoorFrame);
 	UHierarchicalInstancedStaticMeshComponent** InteriorDoorHISM = HISMs.Find(EPieceType::GroundWallDoor);
 	UHierarchicalInstancedStaticMeshComponent** GroundCornerHISM = HISMs.Find(EPieceType::GroundCorner);
 	UHierarchicalInstancedStaticMeshComponent** GroundFloorHISM = HISMs.Find(EPieceType::GroundFloor);
+	UHierarchicalInstancedStaticMeshComponent** WindowHISM = HISMs.Find(EPieceType::WindowFrame);
 	
 	
 	for (int i = 0; i < FloorCount; i++)
@@ -422,6 +450,9 @@ void ABuildingCreator::CreateBuilding()
 			GroundCornerHISM,
 			GroundFloorHISM,
 			GroundWallDoorHISM,
+			GroundWallWindowHISM,
+			WindowHISM,
+			DoorFrameHISM,
 			InteriorDoorHISM,
 			i + 1,
 			FVector(StartLocation.X, StartLocation.Y, StartLocation.Z + (PieceHeight * i)));	
@@ -433,6 +464,10 @@ void ABuildingCreator::CreateBuilding()
 			GroundCornerHISM,
 			GroundFloorHISM,
 			GroundWallDoorHISM,
+			WallWindowHISM,
+			WindowHISM,
+
+			DoorFrameHISM,
 			InteriorDoorHISM,
 			i + 1,
 			FVector(StartLocation.X, StartLocation.Y, StartLocation.Z + (PieceHeight * i)));
