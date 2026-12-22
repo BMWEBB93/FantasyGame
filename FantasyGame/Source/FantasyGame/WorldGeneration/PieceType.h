@@ -24,13 +24,15 @@ enum class EPieceType : uint8
 	GroundWallDoor UMETA(DisplayName = "GroundWallDoor"),
 	GroundDoorFrame UMETA(DisplayName = "GroundDoorFrame"),
 	WindowFrame UMETA(DisplayName = "WindowFrame"),
+	GroundWindowFrame UMETA(DisplayName = "GroundWindowFrame"),
 	InteriorDoor UMETA(DisplayName = "InteriorDoor"),
 	GroundWallWindow UMETA(DisplayName = "GroundWallWindow"),
 	WallWindow UMETA(DisplayName = "WallWindow"),
 	GroundFloor UMETA(DisplayName = "GroundFloor"),
 	Floor UMETA(DisplayName = "Floor"),
+	OverHang UMETA(DisplayName = "OverHang"),
 	Roof UMETA(DisplayName = "Roof"),
 	RoofWall UMETA(DisplayName = "RoofWall"),
-	RoofSupport UMETA(DisplayName = "RoofSupport"),
+	Stairs UMETA(DisplayName = "Stairs"),
 
 };
