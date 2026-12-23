@@ -30,6 +30,7 @@ enum class EPieceType : uint8
 	WallWindow UMETA(DisplayName = "WallWindow"),
 	GroundFloor UMETA(DisplayName = "GroundFloor"),
 	Floor UMETA(DisplayName = "Floor"),
+	HalfFloor UMETA(DisplayName = "HalfFloor"),
 	OverHang UMETA(DisplayName = "OverHang"),
 	OverHangCorner UMETA(DisplayName = "OverHangCorner"),
 	OverHangCornerTop UMETA(DisplayName = "OverHangCornerTop"),

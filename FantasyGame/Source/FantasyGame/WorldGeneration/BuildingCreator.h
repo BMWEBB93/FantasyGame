@@ -68,6 +68,7 @@ public:
         UHierarchicalInstancedStaticMeshComponent** WallHISM,
         UHierarchicalInstancedStaticMeshComponent** WallCornerHISM,
         UHierarchicalInstancedStaticMeshComponent** FloorHISM,
+        UHierarchicalInstancedStaticMeshComponent** HalfFloorHISM,
         UHierarchicalInstancedStaticMeshComponent** WallDoorHISM,
         UHierarchicalInstancedStaticMeshComponent** WallWindowHISM,
         UHierarchicalInstancedStaticMeshComponent** WindowHISM,
