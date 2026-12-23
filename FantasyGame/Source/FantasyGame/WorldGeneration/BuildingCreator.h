@@ -74,7 +74,11 @@ public:
         UHierarchicalInstancedStaticMeshComponent** DoorFrameHISM,
         UHierarchicalInstancedStaticMeshComponent** StairsHISM,
         UHierarchicalInstancedStaticMeshComponent** OverhangHISM,
-
+        UHierarchicalInstancedStaticMeshComponent** OverhangCornerHISM,
+        UHierarchicalInstancedStaticMeshComponent** OverhangCornerTopHISM,  
+        UHierarchicalInstancedStaticMeshComponent** OverhangEndLHISM,
+        UHierarchicalInstancedStaticMeshComponent** OverhangEndRHISM,
+        UHierarchicalInstancedStaticMeshComponent** OverhangRoofHISM,
         UHierarchicalInstancedStaticMeshComponent** IntDoorHISM,
         int FloorNumber,
         FVector StartLocation);
@@ -142,8 +146,7 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Building Creator")
     FIntPoint WindowsPerSide = FIntPoint(0, 0);
     
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Building Creator")
-    FIntPoint OverHangDirection = FIntPoint(0, 0);
+   
     
     // Stores the calculated width and depth of the building in modular pieces.
     // This is updated by SetBuildingDimensions().

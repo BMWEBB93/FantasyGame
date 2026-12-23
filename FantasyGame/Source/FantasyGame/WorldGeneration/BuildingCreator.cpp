@@ -137,6 +137,11 @@ void ABuildingCreator::CreateFloor(UHierarchicalInstancedStaticMeshComponent** W
 	UHierarchicalInstancedStaticMeshComponent** DoorFrameHISM,
 	UHierarchicalInstancedStaticMeshComponent** StairsHISM,
 	UHierarchicalInstancedStaticMeshComponent** OverhangHISM,
+	UHierarchicalInstancedStaticMeshComponent** OverhangCornerHISM,
+	UHierarchicalInstancedStaticMeshComponent** OverhangCornerTopHISM,
+	UHierarchicalInstancedStaticMeshComponent** OverhangEndLHISM,
+	UHierarchicalInstancedStaticMeshComponent** OverhangEndRHISM,
+	UHierarchicalInstancedStaticMeshComponent** OverhangRoofHISM,
 	UHierarchicalInstancedStaticMeshComponent** IntDoorHISM,
 	int FloorNumber,
 	FVector StartLocation)
@@ -146,7 +151,6 @@ void ABuildingCreator::CreateFloor(UHierarchicalInstancedStaticMeshComponent** W
 	
 	
 	int XWindowInterval = BuildingDimensions.X / (WindowsPerSide.X + 1); 
-
 	int YWindowInterval = BuildingDimensions.Y / (WindowsPerSide.Y + 1);
 
 	
@@ -159,6 +163,7 @@ void ABuildingCreator::CreateFloor(UHierarchicalInstancedStaticMeshComponent** W
 			FTransform Transform;
 			Transform.SetLocation(Location);	
 			
+			
 			bool bIsOnStairs = FloorNumber != 1 && x == 0 && (y == 1 || y == 2);
 
 			if (!bIsOnStairs)
@@ -166,7 +171,7 @@ void ABuildingCreator::CreateFloor(UHierarchicalInstancedStaticMeshComponent** W
 				(*FloorHISM)->AddInstance(Transform);
 			}
 
-			
+			// add stairs if over 1 floors
 			if (x == 0 && y == 0 && FloorNumber < FloorCount)
 			{
 				FTransform StairsTransform;
@@ -180,20 +185,41 @@ void ABuildingCreator::CreateFloor(UHierarchicalInstancedStaticMeshComponent** W
 			{	
 				FTransform CornerTransform;	
 				
-				CornerTransform.SetRotation(FRotator(0, 270, 0).Quaternion());
 				CornerTransform.SetLocation(Transform.GetLocation() + FVector(-PieceSize/2 , -PieceSize/2, 0));
-				(*WallCornerHISM)->AddInstance(CornerTransform);					
+				
+				if (FloorNumber == 1 && FloorCount > 1)
+				{
+					CornerTransform.SetRotation(FRotator(0, 90, 0).Quaternion());
+					CornerTransform.SetLocation(CornerTransform.GetLocation() + FVector(0, PieceSize/2, 0));
+					(*OverhangEndLHISM)->AddInstance(CornerTransform);		
+				}
+				else
+				{
+					CornerTransform.SetRotation(FRotator(0, 270, 0).Quaternion());
+					(*WallCornerHISM)->AddInstance(CornerTransform);
+				}
+									
 			}
-			// add corner piece to top left corner
 			
-			
+			// add corner piece to top left corner			
 			else if (x == MaxX && y == 0)
 			{	
 				FTransform CornerTransform;	
 				
 				CornerTransform.SetRotation(FRotator(0, 0, 0).Quaternion());
 				CornerTransform.SetLocation(Transform.GetLocation() + FVector(PieceSize /2 , -PieceSize/2, 0));
-				(*WallCornerHISM)->AddInstance(CornerTransform);		
+				
+				if (FloorNumber == 1 && FloorCount > 1)
+				{
+					CornerTransform.SetRotation(FRotator(0, 270, 0).Quaternion());
+					CornerTransform.SetLocation(CornerTransform.GetLocation() + FVector(0, PieceSize/2, 0));
+					(*OverhangEndRHISM)->AddInstance(CornerTransform);		
+				}
+				else
+				{
+					(*WallCornerHISM)->AddInstance(CornerTransform);		
+				}
+				
 			}	
 			// add corner piece to bottom right corner
 			else if (x == 0 && y == MaxY)
@@ -202,7 +228,20 @@ void ABuildingCreator::CreateFloor(UHierarchicalInstancedStaticMeshComponent** W
 				
 				CornerTransform.SetRotation(FRotator(0, 180, 0).Quaternion());
 				CornerTransform.SetLocation(Transform.GetLocation() + FVector(-PieceSize/2 , PieceSize/2, 0));
-				(*WallCornerHISM)->AddInstance(CornerTransform);
+				
+				// add overhang corner
+				if (FloorNumber == 1&& FloorCount > 1)
+				{
+					(*OverhangCornerHISM)->AddInstance(CornerTransform);	
+				}
+				else if (FloorNumber > 1 && FloorCount > 1)
+				{
+					(*OverhangCornerTopHISM)->AddInstance(CornerTransform);	
+				}
+				else
+				{
+					(*WallCornerHISM)->AddInstance(CornerTransform);
+				}
 			}
 			// add corner piece to top right corner
 			else if (x == MaxX && y == MaxY)
@@ -211,7 +250,21 @@ void ABuildingCreator::CreateFloor(UHierarchicalInstancedStaticMeshComponent** W
 				
 				CornerTransform.SetRotation(FRotator(0, 90, 0).Quaternion());
 				CornerTransform.SetLocation(Transform.GetLocation() + FVector(PieceSize/2 , PieceSize/2, 0));
-				(*WallCornerHISM)->AddInstance(CornerTransform);		
+				
+				// add overhang corner
+				if (FloorNumber == 1&& FloorCount > 1)
+				{
+					(*OverhangCornerHISM)->AddInstance(CornerTransform);	
+				}
+				else if (FloorNumber > 1 && FloorCount > 1)
+				{
+					(*OverhangCornerTopHISM)->AddInstance(CornerTransform);	
+				}
+				else
+				{
+					(*WallCornerHISM)->AddInstance(CornerTransform);
+				}
+						
 			}
 			
 			// bottom wall
@@ -221,17 +274,35 @@ void ABuildingCreator::CreateFloor(UHierarchicalInstancedStaticMeshComponent** W
 				WallTransform.SetRotation(FRotator(0, 90, 0).Quaternion());
 				WallTransform.SetLocation(Transform.GetLocation() + FVector(-PieceSize/2 , 0, 0));
 
-				if (y % YWindowInterval == 0)
+				
+				if (FloorNumber > 1 && FloorCount > 1)
 				{
-					(*WallWindowHISM)->AddInstance(WallTransform);
+					if (y == MaxY)
+					{
+						continue;
+					}
+					WallTransform.SetLocation(WallTransform.GetLocation() + FVector(-PieceSize/2, 0, 0));
+				}
+				
+				if (FloorNumber == 1&& FloorCount > 1)
+				{
+					if (y == MaxY)
+					{
+						continue;
+					}
+					(*OverhangHISM)->AddInstance(WallTransform); // add overhang
+				}			
+				else if (y % YWindowInterval == 0) // check if should place a window
+				{
+					(*WallWindowHISM)->AddInstance(WallTransform); // add wall with window slot
 					if (WindowHISM)
 					{
-						(*WindowHISM)->AddInstance(WallTransform);
+						(*WindowHISM)->AddInstance(WallTransform); // add window
 					}
 				}
 				else
 				{
-					(*WallHISM)->AddInstance(WallTransform);
+					(*WallHISM)->AddInstance(WallTransform); 
 				}
 			}
 			// left wall
@@ -245,8 +316,9 @@ void ABuildingCreator::CreateFloor(UHierarchicalInstancedStaticMeshComponent** W
 				{
 					(*WallDoorHISM)->AddInstance(WallTransform);
 					(*DoorFrameHISM)->AddInstance(WallTransform);
-				}
-				else if (x % XWindowInterval == 0)
+				}		
+				
+				else if (x % XWindowInterval == 0)  // check if should place a window
 				{
 					(*WallWindowHISM)->AddInstance(WallTransform);
 					if (WindowHISM)
@@ -266,7 +338,25 @@ void ABuildingCreator::CreateFloor(UHierarchicalInstancedStaticMeshComponent** W
 				WallTransform.SetRotation(FRotator(0, 270, 0).Quaternion());
 				WallTransform.SetLocation(Transform.GetLocation() + FVector(PieceSize/2 , 0, 0));
 
-				if (y % YWindowInterval == 0)
+				if (FloorNumber > 1 && FloorCount > 1)
+				{
+					if (y == MaxY)
+					{
+						continue;
+					}
+					WallTransform.SetLocation(WallTransform.GetLocation() + FVector(PieceSize/2, 0, 0));
+				}
+				
+				if (FloorNumber == 1 && FloorCount > 1)
+				{
+					if (y == MaxY)
+					{
+						continue;
+					}
+					
+					(*OverhangHISM)->AddInstance(WallTransform); // add overhang
+				}
+				else if (y % YWindowInterval == 0)  // check if should place a window
 				{
 					(*WallWindowHISM)->AddInstance(WallTransform);
 					if (WindowHISM)
@@ -286,7 +376,23 @@ void ABuildingCreator::CreateFloor(UHierarchicalInstancedStaticMeshComponent** W
 				WallTransform.SetRotation(FRotator(0, 0, 0).Quaternion());
 				WallTransform.SetLocation(Transform.GetLocation() + FVector(0, PieceSize/2 , 0));
 
-				if ( x % XWindowInterval == 0)
+				
+				if (FloorNumber > 1 && FloorCount > 1)
+				{				
+					WallTransform.SetLocation(WallTransform.GetLocation() + FVector(0, PieceSize/2, 0));
+					(*OverhangRoofHISM)->AddInstance(WallTransform);
+
+				}
+				
+				if (FloorNumber == 1 && FloorCount > 1)
+				{
+					if (x == 0 || x == MaxX)
+					{
+						continue;
+					}
+					(*OverhangHISM)->AddInstance(WallTransform); // add overhang
+				}
+				else if ( x % XWindowInterval == 0)  // check if should place a window
 				{
 					(*WallWindowHISM)->AddInstance(WallTransform);
 					{
@@ -457,6 +563,15 @@ void ABuildingCreator::CreateBuilding()
 	UHierarchicalInstancedStaticMeshComponent** GroundWindowHISM = HISMs.Find(EPieceType::GroundWindowFrame);
 	UHierarchicalInstancedStaticMeshComponent** StairsHISM = HISMs.Find(EPieceType::Stairs);
 	
+	UHierarchicalInstancedStaticMeshComponent** OverHangHISM = HISMs.Find(EPieceType::OverHang);
+	UHierarchicalInstancedStaticMeshComponent** OverHangCornerHISM = HISMs.Find(EPieceType::OverHangCorner);
+	UHierarchicalInstancedStaticMeshComponent** OverHangCornerTopHISM = HISMs.Find(EPieceType::OverHangCornerTop);
+	UHierarchicalInstancedStaticMeshComponent** OverHangEndLHISM = HISMs.Find(EPieceType::OverHangEndL);
+	UHierarchicalInstancedStaticMeshComponent** OverHangEndRHISM = HISMs.Find(EPieceType::OverHangEndR);
+	UHierarchicalInstancedStaticMeshComponent** OverHangRoofHISM = HISMs.Find(EPieceType::OverHangRoof);
+	
+	
+	
 	
 	for (int i = 0; i < FloorCount; i++)
 	{		
@@ -471,6 +586,12 @@ void ABuildingCreator::CreateBuilding()
 			GroundWindowHISM,
 			DoorFrameHISM,
 			StairsHISM,
+			OverHangHISM,
+			OverHangCornerHISM,
+			OverHangCornerTopHISM,
+			OverHangEndLHISM,
+			OverHangEndRHISM,
+			OverHangRoofHISM,
 			InteriorDoorHISM,
 			i + 1,
 			FVector(StartLocation.X, StartLocation.Y, StartLocation.Z + (PieceHeight * i)));	
@@ -486,6 +607,12 @@ void ABuildingCreator::CreateBuilding()
 			WindowHISM,
 			DoorFrameHISM,
 			StairsHISM,
+			OverHangHISM, 
+			OverHangCornerHISM,
+			OverHangCornerTopHISM,
+			OverHangEndLHISM,
+			OverHangEndRHISM,
+			OverHangRoofHISM,
 			InteriorDoorHISM,
 			i + 1,
 			FVector(StartLocation.X, StartLocation.Y, StartLocation.Z + (PieceHeight * i)));
@@ -495,7 +622,7 @@ void ABuildingCreator::CreateBuilding()
 	UHierarchicalInstancedStaticMeshComponent** RoofHISM = HISMs.Find(EPieceType::Roof);
 	UHierarchicalInstancedStaticMeshComponent** RoofWallHISM = HISMs.Find(EPieceType::RoofWall);
 	
-	CreateRoof(RoofHISM, RoofWallHISM, StartLocation + FVector(0,0, PieceHeight * FloorCount));
+	CreateRoof(RoofHISM, RoofWallHISM, StartLocation + FVector(0,0, PieceHeight * FloorCount + 20.f));
 }
 
 void ABuildingCreator::ClearBuilding()
