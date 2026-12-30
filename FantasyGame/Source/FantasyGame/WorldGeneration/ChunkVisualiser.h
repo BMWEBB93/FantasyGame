@@ -4,6 +4,12 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "ProceduralMeshComponent.h"
+#include "Components/HierarchicalInstancedStaticMeshComponent.h"
+
+#include "ChunkData.h"
+
+
 #include "ChunkVisualiser.generated.h"
 
 UCLASS()
@@ -22,5 +28,100 @@ protected:
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
+
+	
+	UFUNCTION()
+	void Generate();
+	
+	void GenerateChunk(
+	//const FChunkData* Data,    
+	UMaterialInterface* TerrainMaterial,
+	FIntPoint LODBorderDir,
+	float BeachValue
+	);
+	
+	
+	
+	
+	UFUNCTION()
+	void SetHISMs();
+	
+	UFUNCTION()
+	void CreateFoliage(const FChunkData& Data);
+	
+	UFUNCTION()
+	void ClearFoliage();
+	
+	UPROPERTY()
+	UProceduralMeshComponent* Mesh;
+	
+	
+	
+	// chunk settings		
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Chunk Settings")
+	float Scale = 100;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Chunk Settings")
+	int Resolution = 64;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Chunk Settings")
+	int ChunkUVScale = 100;
+	
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Parameters")
+	int LOD = 1;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Parameters")
+	ELocationType Location = ELocationType::NONE;
+	
+	
+	UPROPERTY()
+	float SeedOffsetX;
+	
+	UPROPERTY()
+	float SeedOffsetY;
+	
+	
+	
+	
+	// trees
+	UPROPERTY()
+	UStaticMesh* TreeMesh;
+	
+	UPROPERTY()
+	UStaticMesh* GrassMesh;
+	
+	UPROPERTY()
+	UStaticMesh* PlantMesh;
+	
+	
+	
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Parameters")
+	FIntPoint WorldCoord = FIntPoint(0 , 0);
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Parameters")
+	FIntPoint ChunkCoord = FIntPoint(0, 0);
+	
+	UPROPERTY()
+	TArray<float> Heights;
+	
+	
+	UPROPERTY()
+	FIntPoint LODBoundary = FIntPoint(0, 0);
+	
+	
+	// ocean settings
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "World Edge Settings")
+	bool bIsInGameWorld = true;
+	
+	UPROPERTY()
+	float OceanDepth = 1000.f;
+	
+	UPROPERTY()
+	float OceanFloorNoiseFrequency = 0.0002f;
+	
+	UPROPERTY()
+	float OceanFloorNoiseScale = 500.f;
 
 };
