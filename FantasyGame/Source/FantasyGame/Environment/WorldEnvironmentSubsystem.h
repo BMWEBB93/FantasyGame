@@ -9,7 +9,7 @@
 #include "Engine/DirectionalLight.h"
 #include "EngineUtils.h"
 #include "Materials/MaterialParameterCollection.h"
-
+#include "Materials/MaterialParameterCollectionInstance.h"
 
 #include "WorldEnvironmentSubsystem.generated.h"
 
@@ -22,6 +22,8 @@ class FANTASYGAME_API UWorldEnvironmentSubsystem : public UTickableWorldSubsyste
 	GENERATED_BODY()
 	
 	public:
+	
+	UWorldEnvironmentSubsystem();
 	
 	// Returns the stat identifier used by Unreal Engine for profiling this tickable subsystem.
 	virtual TStatId GetStatId() const override;
@@ -48,7 +50,7 @@ class FANTASYGAME_API UWorldEnvironmentSubsystem : public UTickableWorldSubsyste
 	int Minutes = 0;
 	
 	UPROPERTY(VisibleAnywhere)
-	int Hours = 0;
+	int Hours = 12;
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Time / Day")
 	FString TimeString; 
@@ -74,13 +76,19 @@ class FANTASYGAME_API UWorldEnvironmentSubsystem : public UTickableWorldSubsyste
 	// Ocean Settings
 	
 	// Sets the wave settings for all waves 
+	UFUNCTION(BlueprintImplementableEvent)
 	void UpdateOceanParameters();
 	
+	UFUNCTION(BlueprintCallable, Category= "Ocean")
+	float GetWaterHeightAtLocation(const FVector& Location) const;
+	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ocean")
-	TArray<FWaveSettings> WaveSettings;
+	TArray<FWaveSettings> WaveSettings; 
+	
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ocean")
 	TObjectPtr<UMaterialParameterCollection> OceanMPC;
 	
-	
+	UPROPERTY()
+	TObjectPtr<UMaterialParameterCollectionInstance> OceanMPCInstance;
 };
